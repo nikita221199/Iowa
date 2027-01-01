@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Для Алины 🌷</title>
+<style>
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #050508;
+    font-family: 'SF Mono', 'Courier New', monospace;
+    user-select: none;
+  }
+  canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  /* Стартовый экран */
+  #splash {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    background: radial-gradient(circle at 50% 45%, #190e16 0%, #050508 85%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 24px;
+    transition: opacity 0.9s ease, visibility 0.9s;
+  }
+  #splash.hide {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+  .splash-code {
+    color: #f48fb1;
+    font-size: 12px;
+    letter-spacing: 2px;
+    margin-bottom: 12px;
+    opacity: 0.85;
+  }
+  .splash-title {
+    color: #fff0f5;
+    font-size: clamp(32px, 8.5vw, 48px);
+    font-weight: 700;
+    text-shadow: 0 0 28px rgba(244, 114, 182, 0.55);
+    margin-bottom: 30px;
+  }
+  .open-btn {
+    padding: 15px 42px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: #16080e;
+    background: linear-gradient(135deg, #ffd6e0 0%, #f48fb1 55%, #e57399 100%);
+    border: none;
+    border-radius: 999px;
+    cursor: pointer;
+    box-shadow: 0 0 30px rgba(244, 143, 177, 0.5);
+  }
+  .open-btn:active {
+    transform: scale(0.95);
+  }
+
+  /* Нижняя подпись */
+  .footer-note {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 20;
+    width: min(90vw, 420px);
+    padding: 14px 18px;
+    border-radius: 16px;
+    background: rgba(12, 8, 14, 0.72);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(244, 143, 177, 0.28);
+    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.75);
+    text-align: center;
+    opacity: 0;
+    transition: opacity 1.2s ease 0.3s;
+    pointer-events: none;
+  }
+  .footer-note.show {
+    opacity: 1;
+  }
+  .note-title {
+    color: #fff5f8;
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 4px;
+    text-shadow: 0 0 14px rgba(244, 143, 177, 0.75);
+  }
+  .note-sub {
+    color: #cbd5e1;
+    font-size: 12px;
+    line-height: 1.4;
+  }
+
+  /* Кнопка звука */
+  .snd-btn {
+    position: fixed;
+    top: 16px;
+    right: 16px;
+    z-index: 30;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    border: 1px solid rgba(244, 143, 177, 0.3);
+    background: rgba(12, 8, 14, 0.65);
+    color: #f48fb1;
+    font-size: 16px;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+
+<div id="splash">
+  <div class="splash-code">// tulip_bouquet.py</div>
+  <div class="splash-title">Для Алины 🌷</div>
+  <button class="open-btn" id="startBtn">Открыть букет</button>
+</div>
+
+<button class="snd-btn" id="sndBtn">🔊</button>
+
+<div class="footer-note" id="note">
+  <div class="note-title">Алина, люблю тебя! ❤️</div>
+  <div class="note-sub">Тюльпаны, которые никогда не завянут — с любовью для тебя.</div>
+</div>
+
+<audio id="music" src="song.mp3.mp3" loop preload="auto"></audio>
+<canvas id="screen"></canvas>
+
+<script>
+const canvas = document.getElementById('screen');
+const ctx = canvas.getContext('2d');
+const splash = document.getElementById('splash');
+const startBtn = document.getElementById('startBtn');
+const note = document.getElementById('note');
+const music = document.getElementById('music');
+const sndBtn = document.getElementById('sndBtn');
+
+let W = 0, H = 0, DPR = 1;
+function resize() {
+  DPR = Math.min(window.devicePixelRatio || 1, 2);
+  W = window.innerWidth;
+  H = window.innerHeight;
+  canvas.width = W * DPR;
+  canvas.height = H * DPR;
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+}
+window.addEventListener('resize', resize);
+resize();
+
+startBtn.addEventListener('click', () => {
+  splash.classList.add('hide');
+  note.classList.add('show');
+  music.play().catch(() => {});
+});
+
+sndBtn.addEventListener('click', () => {
+  if (music.paused) {
+    music.play();
+    sndBtn.textContent = '🔊';
+  } else {
+    music.pause();
+    sndBtn.textContent = '🔇';
+  }
+});
+
+// Виртуальный холст высокого пиксельного разрешения (как в Python/ASCII рендере)
+const BW = 124;
+const BH = 156;
+const buf = document.createElement('canvas');
+buf.width = BW;
+buf.height = BH;
+const bctx = buf.getContext('2d', { willReadFrequently: true });
+
+// Летающие розовые пиксельные лепестки вокруг букета (как на скриншоте)
+const floatingPixels = Array.from({ length: 34 }, () => ({
+  x: (Math.random() - 0.5) * 1.35,
+  y: (Math.random() - 0.5) * 1.25,
+  w: Math.random() > 0.4 ? 2 : 1,
+  h: Math.random() > 0.5 ? 2 : 1,
+  speed: 0.25 + Math.random() * 0.55,
+  phase: Math.random() * Math.PI * 2,
+  tone: Math.random()
+}));
+
+// Нажатие на экран добавляет ещё розовых пикселей
+window.addEventListener('pointerdown', (e) => {
+  if (!splash.classList.contains('hide')) return;
+  for (let i = 0; i < 6; i++) {
+    floatingPixels.push({
+      x: ((e.clientX / W) - 0.5) * 1.1 + (Math.random() - 0.5) * 0.2,
+      y: ((e.clientY / H) - 0.46) * 1.1 + (Math.random() - 0.5) * 0.2,
+      w: 2,
+      h: 2,
+      speed: 0.4 + Math.random() * 0.5,
+      phase: Math.random() * Math.PI * 2,
+      tone: Math.random()
+    });
+  }
+  if (floatingPixels.length > 65) floatingPixels.splice(0, 6);
+});
+
+// Отрисовка одного полосатого 3D-тюльпана на виртуальном холсте
+function drawTulip(cx, cy, w, h, angle, brightness, t, phase) {
+  bctx.save();
+  bctx.translate(cx, cy);
+  bctx.rotate(angle + Math.sin(t * 1.6 + phase) * 0.045);
+
+  const l = brightness; // 0.72 (задний план) .. 1.05 (передний план)
+
+  // Левый внешний лепесток
+  const gradL = bctx.createLinearGradient(-w * 0.5, -h * 0.5, 0, h * 0.4);
+  gradL.addColorStop(0, `rgb(${Math.min(255, 245 * l)}, ${Math.min(255, 175 * l)}, ${Math.min(255, 188 * l)})`);
+  gradL.addColorStop(0.5, `rgb(${Math.min(255, 215 * l)}, ${Math.min(255, 102 * l)}, ${Math.min(255, 118 * l)})`);
+  gradL.addColorStop(1, `rgb(${Math.min(255, 145 * l)}, ${Math.min(255, 52 * l)}, ${Math.min(255, 68 * l)})`);
+
+  bctx.beginPath();
+  bctx.moveTo(0, h * 0.48);
+  bctx.bezierCurveTo(-w * 0.62, h * 0.42, -w * 0.65, -h * 0.25, -w * 0.16, -h * 0.52);
+  bctx.bezierCurveTo(-w * 0.02, -h * 0.25, 0, h * 0.15, 0, h * 0.48);
+  bctx.fillStyle = gradL;
+  bctx.fill();
+
+  // Правый внешний лепесток
+  const gradR = bctx.createLinearGradient(w * 0.5, -h * 0.5, 0, h * 0.4);
+  gradR.addColorStop(0, `rgb(${Math.min(255, 242 * l)}, ${Math.min(255, 168 * l)}, ${Math.min(255, 182 * l)})`);
+  gradR.addColorStop(0.5, `rgb(${Math.min(255, 205 * l)}, ${Math.min(255, 92 * l)}, ${Math.min(255, 110 * l)})`);
+  gradR.addColorStop(1, `rgb(${Math.min(255, 135 * l)}, ${Math.min(255, 46 * l)}, ${Math.min(255, 62 * l)})`);
+
+  bctx.beginPath();
+  bctx.moveTo(0, h * 0.48);
+  bctx.bezierCurveTo(w * 0.62, h * 0.42, w * 0.65, -h * 0.25, w * 0.16, -h * 0.52);
+  bctx.bezierCurveTo(w * 0.02, -h * 0.25, 0, h * 0.15, 0, h * 0.48);
+  bctx.fillStyle = gradR;
+  bctx.fill();
+
+  // Центральный передний лепесток с характерным светлым кончиком
+  const gradC = bctx.createLinearGradient(0, -h * 0.56, 0, h * 0.48);
+  gradC.addColorStop(0, `rgb(${Math.min(255, 255 * l)}, ${Math.min(255, 205 * l)}, ${Math.min(255, 214 * l)})`);
+  gradC.addColorStop(0.28, `rgb(${Math.min(255, 232 * l)}, ${Math.min(255, 122 * l)}, ${Math.min(255, 138 * l)})`);
+  gradC.addColorStop(0.8, `rgb(${Math.min(255, 185 * l)}, ${Math.min(255, 68 * l)}, ${Math.min(255, 86 * l)})`);
+  gradC.addColorStop(1, `rgb(${Math.min(255, 130 * l)}, ${Math.min(255, 42 * l)}, ${Math.min(255, 58 * l)})`);
+
+  bctx.beginPath();
+  bctx.moveTo(0, h * 0.48);
+  bctx.bezierCurveTo(-w * 0.42, h * 0.36, -w * 0.38, -h * 0.22, 0, -h * 0.56);
+  bctx.bezierCurveTo(w * 0.38, -h * 0.22, w * 0.42, h * 0.36, 0, h * 0.48);
+  bctx.fillStyle = gradC;
+  bctx.fill();
+
+  // Вертикальные рельефные полоски на лепестках (как cos(u * 11) на видео)
+  bctx.strokeStyle = `rgba(255, 225, 232, ${0.28 * l})`;
+  bctx.lineWidth = 0.7;
+  for (let s = -1; s <= 1; s++) {
+    bctx.beginPath();
+    bctx.moveTo(s * w * 0.06, h * 0.4);
+    bctx.quadraticCurveTo(s * w * 0.16, 0, s * w * 0.05, -h * 0.45);
+    bctx.stroke();
+  }
+
+  bctx.restore();
+}
+
+// Листья тюльпана
+function drawLeaf(x1, y1, cx, cy, x2, y2, width, tone) {
+  bctx.save();
+  const g = bctx.createLinearGradient(x1, y1, x2, y2);
+  g.addColorStop(0, tone === 1 ? '#2e5932' : '#1f3f24');
+  g.addColorStop(0.55, tone === 1 ? '#4d854b' : '#356338');
+  g.addColorStop(1, tone === 1 ? '#79b06e' : '#52874d');
+
+  bctx.beginPath();
+  bctx.moveTo(x1, y1);
+  bctx.quadraticCurveTo(cx - width, cy, x2, y2);
+  bctx.quadraticCurveTo(cx + width, cy, x1, y1);
+  bctx.fillStyle = g;
+  bctx.fill();
+  bctx.restore();
+}
+
+// Отрисовка всего букета на виртуальный холст
+function paintVirtualBouquet(t) {
+  bctx.clearRect(0, 0, BW, BH);
+
+  const sway = Math.sin(t * 1.2) * 1.4;
+  const cx = BW * 0.5 + sway * 0.4;
+
+  // 1. Задняя часть крафтовой бумаги (верхние уголки и воронка)
+  const backPaper = bctx.createLinearGradient(cx, 18, cx, 108);
+  backPaper.addColorStop(0, '#c8ab88');
+  backPaper.addColorStop(0.5, '#9e8160');
+  backPaper.addColorStop(1, '#6b533b');
+
+  bctx.beginPath();
+  bctx.moveTo(cx - 46, 44);
+  bctx.lineTo(cx - 28, 16);
+  bctx.lineTo(cx, 26);
+  bctx.lineTo(cx + 28, 16);
+  bctx.lineTo(cx + 46, 44);
+  bctx.lineTo(cx + 14, 105);
+  bctx.lineTo(cx - 14, 105);
+  bctx.closePath();
+  bctx.fillStyle = backPaper;
+  bctx.fill();
+
+  // Внутренняя тень воронки крафт-бумаги
+  bctx.beginPath();
+  bctx.moveTo(cx - 38, 46);
+  bctx.lineTo(cx, 28);
+  bctx.lineTo(cx + 38, 46);
+  bctx.lineTo(cx + 10, 102);
+  bctx.lineTo(cx - 10, 102);
+  bctx.closePath();
+  bctx.fillStyle = 'rgba(38, 26, 16, 0.55)';
+  bctx.fill();
+
+  // 2. Зелёные листья и стебли между тюльпанами
+  drawLeaf(cx - 8, 92, cx - 36, 56, cx - 42, 34, 6.5, 1);
+  drawLeaf(cx + 8, 92, cx + 36, 56, cx + 42, 34, 6.5, 1);
+  drawLeaf(cx - 4, 94, cx - 22, 46, cx - 18, 22, 6.0, 2);
+  drawLeaf(cx + 4, 94, cx + 22, 46, cx + 18, 22, 6.0, 2);
+  drawLeaf(cx, 94, cx - 4, 48, cx + 2, 20, 5.5, 1);
+
+  // 3. Букет из 13 пышных розовых тюльпанов (3 яруса глубины)
+  const tulips = [
+    // Верхний/задний ряд
+    { x: cx - 18, y: 31, w: 13, h: 17, a: -0.35, b: 0.80, p: 0.2 },
+    { x: cx - 5,  y: 26, w: 13, h: 18, a: -0.10, b: 0.84, p: 0.9 },
+    { x: cx + 8,  y: 27, w: 13, h: 18, a:  0.14, b: 0.82, p: 1.6 },
+    { x: cx + 20, y: 33, w: 13, h: 17, a:  0.38, b: 0.78, p: 2.3 },
+
+    // Средний ряд
+    { x: cx - 27, y: 44, w: 14, h: 18, a: -0.52, b: 0.90, p: 0.5 },
+    { x: cx - 13, y: 40, w: 14, h: 19, a: -0.22, b: 0.95, p: 1.2 },
+    { x: cx + 1,  y: 38, w: 14, h: 19, a:  0.04, b: 0.96, p: 1.9 },
+    { x: cx + 15, y: 41, w: 14, h: 19, a:  0.26, b: 0.93, p: 2.6 },
+    { x: cx + 28, y: 46, w: 14, h: 18, a:  0.54, b: 0.88, p: 3.1 },
+
+    // Передний крупный ряд
+    { x: cx - 19, y: 54, w: 14.5, h: 19, a: -0.32, b: 1.02, p: 0.8 },
+    { x: cx - 6,  y: 51, w: 15,   h: 20, a: -0.08, b: 1.05, p: 1.5 },
+    { x: cx + 8,  y: 52, w: 15,   h: 20, a:  0.12, b: 1.04, p: 2.2 },
+    { x: cx + 20, y: 56, w: 14.5, h: 19, a:  0.35, b: 1.00, p: 2.9 }
+  ];
+
+  // Зелёные стебли под передними бутонами
+  bctx.strokeStyle = '#3c6e3f';
+  bctx.lineWidth = 2.2;
+  tulips.forEach((tp) => {
+    bctx.beginPath();
+    bctx.moveTo(tp.x, tp.y + 6);
+    bctx.lineTo(cx + (tp.x - cx) * 0.18, 102);
+    bctx.stroke();
+  });
+
+  tulips.forEach((tp) => {
+    drawTulip(tp.x + sway * 0.5, tp.y, tp.w, tp.h, tp.a, tp.b, t, tp.p);
+  });
+
+  // 4. Передние складки крафт-бумаги (правая и левая нахлёстывающиеся створки)
+  // Правая створка
+  const foldR = bctx.createLinearGradient(cx + 34, 52, cx - 12, 134);
+  foldR.addColorStop(0, '#d2b48c');
+  foldR.addColorStop(0.45, '#b3926d');
+  foldR.addColorStop(1, '#755a3e');
+
+  bctx.beginPath();
+  bctx.moveTo(cx + 44, 50);
+  bctx.lineTo(cx - 16, 102);
+  bctx.lineTo(cx - 22, 138);
+  bctx.lineTo(cx + 18, 138);
+  bctx.lineTo(cx + 12, 102);
+  bctx.closePath();
+  bctx.fillStyle = foldR;
+  bctx.fill();
+
+  // Левая передняя створка поверх правой (создаёт объёмный запах бумаги)
+  const foldL = bctx.createLinearGradient(cx - 42, 50, cx + 14, 134);
+  foldL.addColorStop(0, '#dfc39d');
+  foldL.addColorStop(0.5, '#ba9972');
+  foldL.addColorStop(1, '#7c6042');
+
+  bctx.beginPath();
+  bctx.moveTo(cx - 44, 50);
+  bctx.lineTo(cx + 14, 100);
+  bctx.lineTo(cx + 22, 138);
+  bctx.lineTo(cx - 18, 138);
+  bctx.lineTo(cx - 12, 100);
+  bctx.closePath();
+  bctx.fillStyle = foldL;
+  bctx.fill();
+
+  // Тень вдоль края перегиба бумаги
+  bctx.strokeStyle = 'rgba(54, 38, 22, 0.55)';
+  bctx.lineWidth = 1.2;
+  bctx.beginPath();
+  bctx.moveTo(cx - 44, 50);
+  bctx.lineTo(cx + 14, 100);
+  bctx.stroke();
+
+  // 5. Розовый атласный бант на перевязке
+  const bowY = 101;
+  // Тень под лентой
+  bctx.fillStyle = 'rgba(40, 24, 14, 0.45)';
+  bctx.fillRect(cx - 14, bowY - 1, 28, 5);
+
+  // Поясок ленты
+  const ribGrad = bctx.createLinearGradient(cx - 14, bowY, cx + 14, bowY);
+  ribGrad.addColorStop(0, '#b85d6f');
+  ribGrad.addColorStop(0.5, '#f29aa8');
+  ribGrad.addColorStop(1, '#b85d6f');
+  bctx.fillStyle = ribGrad;
+  bctx.fillRect(cx - 13, bowY - 2, 26, 4);
+
+  // Свисающие концы ленты
+  bctx.strokeStyle = '#df7d8e';
+  bctx.lineWidth = 3.2;
+  bctx.beginPath();
+  bctx.moveTo(cx - 2, bowY + 1);
+  bctx.quadraticCurveTo(cx - 12, bowY + 14, cx - 16, bowY + 26);
+  bctx.moveTo(cx + 2, bowY + 1);
+  bctx.quadraticCurveTo(cx + 11, bowY + 14, cx + 15, bowY + 25);
+  bctx.stroke();
+
+  // Левая и правая петли банта
+  bctx.fillStyle = '#eb8c9c';
+  bctx.beginPath();
+  bctx.ellipse(cx - 10, bowY - 2, 9.5, 4.8, -0.28, 0, Math.PI * 2);
+  bctx.fill();
+  bctx.beginPath();
+  bctx.ellipse(cx + 10, bowY - 2, 9.5, 4.8, 0.28, 0, Math.PI * 2);
+  bctx.fill();
+
+  // Блики на петлях банта
+  bctx.fillStyle = '#ffc4ce';
+  bctx.beginPath();
+  bctx.ellipse(cx - 10, bowY - 3, 5.5, 2.0, -0.28, 0, Math.PI * 2);
+  bctx.fill();
+  bctx.beginPath();
+  bctx.ellipse(cx + 10, bowY - 3, 5.5, 2.0, 0.28, 0, Math.PI * 2);
+  bctx.fill();
+
+  // Узелок в центре
+  bctx.fillStyle = '#f5a3b1';
+  bctx.beginPath();
+  bctx.arc(cx, bowY - 1, 3.2, 0, Math.PI * 2);
+  bctx.fill();
+}
+
+function render(now) {
+  const t = now * 0.001;
+
+  // Глубокий тёмный фон
+  ctx.fillStyle = '#050508';
+  ctx.fillRect(0, 0, W, H);
+
+  // Мягкое тёплое свечение позади букета
+  const glow = ctx.createRadialGradient(W * 0.5, H * 0.42, 10, W * 0.5, H * 0.45, Math.min(W, H) * 0.6);
+  glow.addColorStop(0, 'rgba(232, 122, 138, 0.11)');
+  glow.addColorStop(0.55, 'rgba(180, 145, 105, 0.04)');
+  glow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+  ctx.fillStyle = glow;
+  ctx.fillRect(0, 0, W, H);
+
+  // Рисуем букет на виртуальный холст и переносим в виде чётких мозаичных пиксель-блоков
+  paintVirtualBouquet(t);
+  const imgData = bctx.getImageData(0, 0, BW, BH).data;
+
+  // Размер одного мозаичного пикселя на экране телефона
+  const maxW = W * 0.92;
+  const maxH = H * 0.78;
+  const cell = Math.min(maxW / BW, maxH / BH);
+  const offsetX = (W - BW * cell) * 0.5;
+  const offsetY = (H - BH * cell) * 0.43;
+  const tileSize = Math.max(1.5, cell - 0.85);
+
+  for (let y = 0; y < BH; y++) {
+    for (let x = 0; x < BW; x++) {
+      const idx = (y * BW + x) * 4;
+      const a = imgData[idx + 3];
+      if (a < 25) continue;
+
+      // Лёгкая фактура ткани/кода через шахматную микромодуляцию яркости
+      const weave = ((x + y) % 2 === 0) ? 1.04 : 0.93;
+      const r = Math.min(255, Math.round(imgData[idx] * weave));
+      const g = Math.min(255, Math.round(imgData[idx + 1] * weave));
+      const b = Math.min(255, Math.round(imgData[idx + 2] * weave));
+
+      ctx.fillStyle = `rgb(${r},${g},${b})`;
+      ctx.fillRect(offsetX + x * cell, offsetY + y * cell, tileSize, tileSize);
+    }
+  }
+
+  // Летающие розовые пиксельные лепестки вокруг букета (как на скриншоте)
+  for (let i = 0; i < floatingPixels.length; i++) {
+    const p = floatingPixels[i];
+    const px = W * 0.5 + (p.x + Math.sin(t * p.speed + p.phase) * 0.06) * (BW * cell);
+    const py = H * 0.44 + (((p.y + t * 0.035 * p.speed + 0.65) % 1.3) - 0.65) * (BH * cell);
+    const alpha = 0.45 + 0.45 * Math.sin(t * 2.5 + p.phase);
+
+    ctx.fillStyle = p.tone > 0.5
+      ? `rgba(242, 145, 160, ${alpha})`
+      : `rgba(214, 104, 122, ${alpha})`;
+
+    for (let dx = 0; dx < p.w; dx++) {
+      for (let dy = 0; dy < p.h; dy++) {
+        ctx.fillRect(px + dx * cell, py + dy * cell, tileSize, tileSize);
+      }
+    }
+  }
+
+  requestAnimationFrame(render);
+}
+requestAnimationFrame(render);
+</script>
+</body>
+</html>
